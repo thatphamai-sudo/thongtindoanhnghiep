@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bảng khai Phong cách Thương hiệu — TP Agency</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+  /* ====== CẤU HÌNH NHANH (TP Agency chỉnh ở đây) ====== */
+  :root{
+    --brand:#0F766E;        /* màu thương hiệu chính */
+    --brand-dark:#0b554f;
+    --brand-light:#14b8a6;
+    --brand-soft:#e6f4f2;
+    --ink:#1a2733;
+    --muted:#64748b;
+    --line:#e6eaed;
+    --bg:#eef2f3;
+    --white:#fff;
+    --warn:#b45309;
+    --radius:18px;
+    --shadow:0 10px 30px -8px rgba(15,118,110,.16);
+    --shadow-sm:0 2px 10px rgba(16,24,40,.05);
+    --ease:cubic-bezier(.22,.61,.36,1);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;
+    background:var(--bg);color:var(--ink);line-height:1.55;-webkit-font-smoothing:antialiased;
+    background-image:radial-gradient(1200px 400px at 50% -120px,rgba(20,184,166,.10),transparent)}
+  .wrap{max-width:760px;margin:0 auto;padding:0 18px 120px}
+
+  header.top{position:relative;overflow:hidden;color:#fff;padding:46px 18px 40px;margin-bottom:26px;
+    background:linear-gradient(135deg,var(--brand-light),var(--brand) 55%,var(--brand-dark))}
+  header.top::after{content:"";position:absolute;right:-80px;top:-80px;width:260px;height:260px;border-radius:50%;
+    background:rgba(255,255,255,.08)}
+  header.top::before{content:"";position:absolute;left:-60px;bottom:-100px;width:220px;height:220px;border-radius:50%;
+    background:rgba(255,255,255,.06)}
+  .top-inner{max-width:760px;margin:0 auto;position:relative;z-index:1}
+  .badge{display:inline-block;font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;
+    background:rgba(255,255,255,.2);backdrop-filter:blur(4px);padding:6px 14px;border-radius:999px;margin-bottom:14px;font-weight:700}
+  header.top h1{margin:0 0 8px;font-size:28px;font-weight:800;letter-spacing:-.02em;line-height:1.2}
+  header.top p{margin:0;opacity:.94;font-size:15px;max-width:600px}
+
+  .progress{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.85);backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);padding:11px 0;margin-bottom:22px}
+  .progress .pin{max-width:760px;margin:0 auto;padding:0 18px;display:flex;align-items:center;gap:12px;font-size:13px;color:var(--muted);font-weight:600}
+  .progress .pin b{color:var(--brand);font-weight:800}
+  .bar{flex:1;height:8px;background:#dde5e6;border-radius:999px;overflow:hidden}
+  .bar > i{display:block;height:100%;width:0;border-radius:999px;
+    background:linear-gradient(90deg,var(--brand-light),var(--brand));transition:width .45s var(--ease)}
+
+  section.card{background:var(--white);border:1px solid var(--line);border-radius:var(--radius);
+    padding:26px 24px 10px;margin-bottom:18px;box-shadow:var(--shadow-sm);
+    opacity:0;transform:translateY(14px);transition:opacity .55s var(--ease),transform .55s var(--ease),box-shadow .25s}
+  section.card.in{opacity:1;transform:none}
+  section.card:hover{box-shadow:var(--shadow)}
+  .sec-head{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+  .sec-num{flex:none;width:34px;height:34px;border-radius:10px;color:#fff;
+    background:linear-gradient(135deg,var(--brand-light),var(--brand));
+    font-weight:800;display:flex;align-items:center;justify-content:center;font-size:15px;box-shadow:0 4px 10px -2px rgba(15,118,110,.4)}
+  .sec-head h2{margin:0;font-size:18.5px;font-weight:800;letter-spacing:-.01em}
+  .sec-desc{color:var(--muted);font-size:13.5px;margin:0 0 18px 46px}
+
+  .field{margin-bottom:20px}
+  .field > label.q{display:block;font-weight:700;font-size:14.5px;margin-bottom:8px}
+  .field .hint{font-weight:400;color:var(--muted);font-size:12.5px}
+  .req{color:#e11d48}
+
+  input[type=text],input[type=tel],input[type=url],textarea,select{
+    width:100%;padding:13px 14px;border:1.5px solid var(--line);border-radius:12px;font-size:15px;
+    font-family:inherit;color:var(--ink);background:#fbfdfd;transition:border .18s var(--ease),box-shadow .18s var(--ease),background .18s}
+  input:focus,textarea:focus,select:focus{outline:none;border-color:var(--brand);background:#fff;box-shadow:0 0 0 4px var(--brand-soft)}
+  textarea{resize:vertical;min-height:78px}
+  select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='3'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat:no-repeat;background-position:right 14px center;padding-right:38px}
+  .row{display:flex;gap:14px;flex-wrap:wrap}
+  .row > .field{flex:1;min-width:200px}
+
+  /* chips (multi-select) */
+  .chips{display:flex;flex-wrap:wrap;gap:9px}
+  .chip{position:relative;display:inline-flex;align-items:center;gap:6px;padding:9px 16px;border:1.5px solid var(--line);
+    border-radius:999px;cursor:pointer;font-size:14px;user-select:none;background:#fff;
+    transition:transform .12s var(--ease),background .18s,border-color .18s,color .18s,box-shadow .18s}
+  .chip:hover{border-color:var(--brand);transform:translateY(-1px)}
+  .chip:active{transform:scale(.96)}
+  .chip input{position:absolute;opacity:0;width:0;height:0}
+  .chip.active{background:linear-gradient(135deg,var(--brand-light),var(--brand));border-color:transparent;color:#fff;font-weight:600;box-shadow:0 5px 14px -4px rgba(15,118,110,.5)}
+
+  /* radio cards */
+  .opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:11px}
+  .opt{border:1.5px solid var(--line);border-radius:12px;padding:13px 14px;cursor:pointer;font-size:14px;
+    transition:transform .12s var(--ease),border-color .18s,background .18s,box-shadow .18s;display:flex;align-items:center}
+  .opt:hover{border-color:var(--brand);transform:translateY(-1px)}
+  .opt.active{border-color:var(--brand);background:var(--brand-soft);font-weight:700;color:var(--brand-dark);box-shadow:0 4px 12px -4px rgba(15,118,110,.3)}
+  .opt input{margin-right:8px;accent-color:var(--brand)}
+
+  /* scale */
+  .scale{display:flex;align-items:center;gap:12px}
+  .scale .ends{font-size:12.5px;color:var(--muted);flex:none;width:84px;font-weight:600}
+  .scale .ends.r{text-align:right}
+  .scale-dots{display:flex;gap:8px;flex:1;justify-content:space-between}
+  .dot{flex:1;text-align:center;padding:11px 0;border:1.5px solid var(--line);border-radius:10px;cursor:pointer;font-size:14px;font-weight:600;
+    transition:transform .12s var(--ease),background .18s,border-color .18s,color .18s}
+  .dot:hover{border-color:var(--brand);transform:translateY(-1px)}
+  .dot.active{background:linear-gradient(135deg,var(--brand-light),var(--brand));color:#fff;border-color:transparent;box-shadow:0 5px 14px -4px rgba(15,118,110,.5)}
+
+  /* color */
+  .color-row{display:flex;align-items:center;gap:10px;margin-bottom:9px}
+  .color-row input[type=color]{width:50px;height:44px;padding:0;border:1.5px solid var(--line);border-radius:10px;cursor:pointer;background:#fff}
+  .color-row input[type=text]{max-width:150px;text-transform:uppercase}
+  .mini-btn{font-size:13px;color:var(--brand);background:none;border:none;cursor:pointer;font-weight:700;padding:6px 2px}
+  .mini-btn:hover{text-decoration:underline}
+
+  .actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:8px}
+  button.primary{background:linear-gradient(135deg,var(--brand-light),var(--brand));color:#fff;border:none;padding:16px 30px;border-radius:14px;
+    font-size:15.5px;font-weight:800;cursor:pointer;transition:transform .14s var(--ease),box-shadow .2s,filter .2s;box-shadow:0 10px 24px -8px rgba(15,118,110,.6)}
+  button.primary:hover{filter:brightness(1.05);box-shadow:0 14px 30px -8px rgba(15,118,110,.7)}
+  button.primary:active{transform:scale(.97)}
+  button.ghost{background:#fff;color:var(--brand);border:1.5px solid var(--brand);padding:14px 24px;border-radius:14px;
+    font-size:14.5px;font-weight:700;cursor:pointer;transition:background .18s,transform .14s}
+  button.ghost:hover{background:var(--brand-soft)}
+  button.ghost:active{transform:scale(.97)}
+
+  /* desktop submit bar */
+  .submit-bar{position:sticky;bottom:0;z-index:15;margin-top:24px;padding:16px 0 6px;
+    background:linear-gradient(to top,var(--bg) 70%,transparent)}
+  .submit-bar .inner{display:flex;gap:12px;align-items:center}
+  .submit-bar .primary{flex:1}
+
+  .note{background:#fffaf0;border:1px solid #fde9c8;color:var(--warn);padding:13px 15px;border-radius:12px;
+    font-size:13px;margin:0 0 18px 46px;line-height:1.5}
+
+  /* SUCCESS modal */
+  .overlay{position:fixed;inset:0;background:rgba(17,24,39,.5);backdrop-filter:blur(3px);display:none;
+    align-items:center;justify-content:center;padding:24px 16px;z-index:50;overflow:auto}
+  .overlay.show{display:flex;animation:fade .25s ease}
+  @keyframes fade{from{opacity:0}to{opacity:1}}
+  .modal{background:#fff;max-width:440px;width:100%;border-radius:22px;padding:36px 28px 28px;text-align:center;
+    box-shadow:0 30px 70px rgba(0,0,0,.3);animation:pop .4s var(--ease)}
+  @keyframes pop{from{opacity:0;transform:translateY(20px) scale(.96)}to{opacity:1;transform:none}}
+  .check{width:84px;height:84px;margin:0 auto 18px;border-radius:50%;
+    background:linear-gradient(135deg,#34d399,var(--brand));display:flex;align-items:center;justify-content:center;
+    box-shadow:0 12px 28px -8px rgba(15,118,110,.6)}
+  .check svg{width:44px;height:44px;stroke:#fff;stroke-width:4;fill:none;stroke-linecap:round;stroke-linejoin:round;
+    stroke-dasharray:48;stroke-dashoffset:48;animation:draw .5s .25s var(--ease) forwards}
+  @keyframes draw{to{stroke-dashoffset:0}}
+  .modal h3{margin:0 0 8px;font-size:23px;font-weight:800}
+  .modal .sub{color:var(--muted);font-size:14.5px;margin:0 0 22px;line-height:1.55}
+  .modal .more{margin-top:8px}
+  .modal details{margin-top:10px;text-align:left}
+  .modal summary{cursor:pointer;color:var(--brand);font-size:13px;font-weight:700;list-style:none;text-align:center}
+  .modal summary::-webkit-details-marker{display:none}
+  .summary-box{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:12px;max-height:240px;overflow:auto;
+    font-size:12.5px;white-space:pre-wrap;font-family:ui-monospace,Menlo,Consolas,monospace}
+  .dl-row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:14px}
+  .dl-row button{padding:9px 14px;font-size:13px;border-radius:10px}
+  footer.foot{text-align:center;color:var(--muted);font-size:12.5px;margin-top:28px}
+  .err{border-color:#e11d48 !important;box-shadow:0 0 0 4px #ffe4e6 !important}
+
+  /* ===== MOBILE ===== */
+  @media (max-width:600px){
+    .wrap{padding:0 13px 130px}
+    header.top{padding:34px 16px 30px;margin-bottom:18px}
+    header.top h1{font-size:23px}
+    header.top p{font-size:14px}
+    .progress .pin{padding:0 13px;font-size:12px;gap:9px}
+    section.card{padding:20px 16px 6px;border-radius:16px}
+    .sec-desc{margin-left:0;margin-top:4px}
+    .note{margin-left:0}
+    .sec-head h2{font-size:17px}
+    input[type=text],input[type=tel],input[type=url],textarea,select{font-size:16px;padding:13px 14px} /* 16px chống zoom iOS */
+    .row{gap:0}
+    .row > .field{min-width:100%}
+    .chip{padding:10px 15px;font-size:14.5px}
+    .opts{grid-template-columns:1fr 1fr;gap:9px}
+    .opt{padding:12px}
+    .scale{flex-direction:column;align-items:stretch;gap:8px}
+    .scale .ends{width:auto;display:inline}
+    .scale .ends.r{text-align:left}
+    .scale-row-ends{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;font-weight:600}
+    .dot{padding:13px 0}
+    .submit-bar{padding:14px 13px 10px;margin-left:-13px;margin-right:-13px;border-top:1px solid var(--line)}
+    .modal{padding:30px 20px 22px}
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-inner">
+    <span class="badge">TP Agency · Brand Style Intake</span>
+    <h1>Bảng khai Phong cách Thương hiệu</h1>
+    <p>Vui lòng dành 5–8 phút điền các thông tin dưới đây. Đây là “kim chỉ nam” để đội thiết kế &amp; video của TP Agency tạo ra sản phẩm đúng gu, đồng nhất và không phải hỏi lại nhiều lần.</p>
+  </div>
+</header>
+
+<div class="progress">
+  <div class="pin"><b id="pct">0%</b> hoàn thành <div class="bar"><i id="barFill"></i></div></div>
+</div>
+
+<div class="wrap">
+<form id="form" novalidate>
+
+  <!-- 0. DOANH NGHIỆP -->
+  <section class="card">
+    <div class="sec-head"><div class="sec-num">0</div><h2>Thông tin doanh nghiệp</h2></div>
+    <p class="sec-desc">Để team biết hồ sơ này là của ai và thuộc lĩnh vực gì.</p>
+    <div class="row">
+      <div class="field"><label class="q">Tên doanh nghiệp / thương hiệu <span class="req">*</span></label>
+        <input type="text" name="ten_dn" data-req placeholder="VD: Spa Lá Xanh"></div>
+      <div class="field"><label class="q">Lĩnh vực <span class="req">*</span></label>
+        <select name="nganh" data-req>
+          <option value="">— Chọn —</option>
+          <option>Spa / Massage</option><option>Thẩm mỹ viện</option><option>Phòng khám đa khoa</option>
+          <option>Phòng khám da liễu</option><option>Nha khoa</option><option>Clinic / Thẩm mỹ y khoa</option>
+          <option>Phòng gym / Yoga / Fitness</option><option>Salon tóc / Nail</option><option>Khác</option>
+        </select></div>
+    </div>
+    <div class="row">
+      <div class="field"><label class="q">Người phụ trách</label><input type="text" name="nguoi_pt" placeholder="Họ tên"></div>
+      <div class="field"><label class="q">SĐT / liên hệ</label><input type="tel" name="lien_he" placeholder="Số điện thoại hoặc Zalo"></div>
+    </div>
+    <div class="field"><label class="q">Mô tả ngắn về doanh nghiệp <span class="hint">(điểm mạnh, dịch vụ chủ lực)</span></label>
+      <textarea name="mo_ta" placeholder="VD: Spa cao cấp chuyên trị liệu da, khách hàng nữ 28–45 tuổi, dịch vụ chủ lực là chăm sóc da chuyên sâu..."></textarea></div>
+  </section>
+
+  <!-- 1. NHẬN DIỆN THƯƠNG HIỆU -->
+  <section class="card">
+    <div class="sec-head"><div class="sec-num">1</div><h2>Nhận diện thương hiệu</h2></div>
+    <p class="sec-desc">Màu, logo, font, tông giọng — bộ khung để mọi ấn phẩm trông “cùng một nhà”.</p>
+
+    <div class="field"><label class="q">Màu chủ đạo của thương hiệu <span class="hint">(chọn 1–3 màu)</span></label>
+      <div id="colorList">
+        <div class="color-row"><input type="color" value="#0F766E" oninput="syncColor(this)"><input type="text" name="mau[]" value="#0F766E" oninput="syncHex(this)"></div>
+      </div>
+      <button type="button" class="mini-btn" onclick="addColor()">＋ Thêm màu</button>
+    </div>
+
+    <div class="row">
+      <div class="field"><label class="q">Logo <span class="hint">(dán link Google Drive / ảnh, hoặc gửi sau)</span></label>
+        <input type="url" name="logo_link" placeholder="https://..."></div>
+      <div class="field"><label class="q">Slogan / Tagline</label><input type="text" name="slogan" placeholder="VD: Đẹp tự nhiên, an tâm trọn vẹn"></div>
+    </div>
+
+    <div class="field"><label class="q">Font chữ ưu tiên</label>
+      <div class="chips" data-name="font" data-single>
+        <label class="chip"><input type="checkbox" value="Đã có bộ font riêng">Đã có bộ font riêng</label>
+        <label class="chip"><input type="checkbox" value="Hiện đại (sans-serif)">Hiện đại (sans-serif)</label>
+        <label class="chip"><input type="checkbox" value="Cổ điển / sang (serif)">Cổ điển / sang (serif)</label>
+        <label class="chip"><input type="checkbox" value="Viết tay / mềm mại">Viết tay / mềm mại</label>
+        <label class="chip"><input type="checkbox" value="Chưa có, team tư vấn">Chưa có, team tư vấn</label>
+      </div>
+    </div>
+
+    <div class="field"><label class="q">Tông giọng &amp; cảm xúc thương hiệu <span class="hint">(chọn nhiều)</span></label>
+      <div class="chips" data-name="tong_giong">
+        <label class="chip"><input type="checkbox" value="Sang trọng">Sang trọng</label>
+        <label class="chip"><input type="checkbox" value="Cao cấp / Luxury">Cao cấp / Luxury</label>
+        <label class="chip"><input type="checkbox" value="Gần gũi, thân thiện">Gần gũi, thân thiện</label>
+        <label class="chip"><input type="checkbox" value="Trẻ trung, năng động">Trẻ trung, năng động</label>
+        <label class="chip"><input type="checkbox" value="Chuyên nghiệp / Y khoa">Chuyên nghiệp / Y khoa</label>
+        <label class="chip"><input type="checkbox" value="Tin cậy, an toàn">Tin cậy, an toàn</label>
+        <label class="chip"><input type="checkbox" value="Tinh tế, nhẹ nhàng">Tinh tế, nhẹ nhàng</label>
+        <label class="chip"><input type="checkbox" value="Nữ tính">Nữ tính</label>
+        <label class="chip"><input type="checkbox" value="Tối giản">Tối giản</label>
+        <label class="chip"><input type="checkbox" value="Ấm áp">Ấm áp</label>
+      </div>
+    </div>
+
+    <div class="field"><label class="q">Định vị: Bình dân ⟷ Cao cấp</label>
+      <div class="scale" data-name="muc_caocap"><span class="ends">Bình dân</span>
+        <div class="scale-dots">
+          <div class="dot">1</div><div class="dot">2</div><div class="dot">3</div><div class="dot">4</div><div class="dot">5</div>
+        </div><span class="ends r">Cao cấp</span></div></div>
+
+    <div class="field"><label class="q">Tính cách: Nghiêm túc ⟷ Vui tươi</label>
+      <div class="scale" data-name="muc_vuitruoi"><span class="ends">Nghiêm túc</span>
+        <div class="scale-dots">
+          <div class="dot">1</div><div class="dot">2</div><div class="dot">3</div><div class="dot">4</div><div class="dot">5</div>
+        </div><span class="ends r">Vui tươi</span></div></div>
+  </section>
+
+  <!-- 2. HÌNH ẢNH / VIDEO -->
+  <section class="card">
+    <div class="sec-head"><div class="sec-num">2</div><h2>Định hướng hình ảnh &amp; video</h2></div>
+    <p class="sec-desc">Quyết định “chất hình” và cách dựng video để mọi nội dung nhất quán.</p>
+
+    <div class="field"><label class="q">Phong cách hình ảnh <span class="hint">(chọn nhiều)</span></label>
+      <div class="chips" data-name="phong_cach_hinh">
+        <label class="chip"><input type="checkbox" value="Tối giản, sạch sẽ">Tối giản, sạch sẽ</label>
+        <label class="chip"><input type="checkbox" value="Sang trọng / Luxury">Sang trọng / Luxury</label>
+        <label class="chip"><input type="checkbox" value="Ấm cúng, gần gũi">Ấm cúng, gần gũi</label>
+        <label class="chip"><input type="checkbox" value="Sạch sẽ y khoa">Sạch sẽ y khoa</label>
+        <label class="chip"><input type="checkbox" value="Tự nhiên, đời thường">Tự nhiên, đời thường</label>
+        <label class="chip"><input type="checkbox" value="Tươi sáng, trẻ trung">Tươi sáng, trẻ trung</label>
+        <label class="chip"><input type="checkbox" value="Trầm, Moody">Trầm, Moody</label>
+        <label class="chip"><input type="checkbox" value="Hiện đại, Hi-tech">Hiện đại, Hi-tech</label>
+      </div>
+    </div>
+
+    <div class="field"><label class="q">Tông màu hình ảnh <span class="hint">(chọn nhiều)</span></label>
+      <div class="chips" data-name="tong_mau">
+        <label class="chip"><input type="checkbox" value="Sáng / High-key">Sáng / High-key</label>
+        <label class="chip"><input type="checkbox" value="Trầm / Low-key">Trầm / Low-key</label>
+        <label class="chip"><input type="checkbox" value="Pastel nhẹ">Pastel nhẹ</label>
+        <label class="chip"><input type="checkbox" value="Tông ấm">Tông ấm</label>
+        <label class="chip"><input type="checkbox" value="Tông lạnh">Tông lạnh</label>
+        <label class="chip"><input type="checkbox" value="Đơn sắc">Đơn sắc</label>
+      </div>
+    </div>
+
+    <div class="field"><label class="q">Tỷ lệ khung video ưu tiên <span class="hint">(chọn nhiều)</span></label>
+      <div class="chips" data-name="ty_le">
+        <label class="chip"><input type="checkbox" value="9:16 dọc (Reels/TikTok)">9:16 dọc (Reels/TikTok)</label>
+        <label class="chip"><input type="checkbox" value="1:1 vuông">1:1 vuông</label>
+        <label class="chip"><input type="checkbox" value="4:5 dọc (Feed)">4:5 dọc (Feed)</label>
+        <label class="chip"><input type="checkbox" value="16:9 ngang (YouTube)">16:9 ngang (YouTube)</label>
+      </div>
+    </div>
+
+    <div class="field"><label class="q">Nhịp dựng video</label>
+      <div class="opts" data-name="nhip_dung" data-single>
+        <label class="opt"><input type="radio" name="r_nhip">Chậm, thư giãn</label>
+        <label class="opt"><input type="radio" name="r_nhip">Vừa phải</label>
+        <label class="opt"><input type="radio" name="r_nhip">Nhanh, năng động</label>
+      </div>
+    </div>
+
+    <div class="field"><label class="q">Nhạc nền mong muốn <span class="hint">(chọn nhiều)</span></label>
+      <div class="chips" data-name="nhac">
+        <label class="chip"><input type="checkbox" value="Nhẹ nhàng / Spa">Nhẹ nhàng / Spa</label>
+        <label class="chip"><input type="checkbox" value="Sang trọng">Sang trọng</label>
+        <label class="chip"><input type="checkbox" value="Trẻ trung / Trending">Trẻ trung / Trending</label>
+        <label class="chip"><input type="checkbox" value="Không lời">Không lời</label>
+        <label class="chip"><input type="checkbox" value="Theo trend hiện tại">Theo trend hiện tại</label>
+        <label class="chip"><input type="checkbox" value="Để team chọn">Để team chọn</label>
+      </div>
+    </div>
+
+    <div class="field"><label class="q">Nhân vật xuất hiện trong hình/video</label>
+      <div class="opts" data-name="nhan_vat" data-single>
+        <label class="opt"><input type="radio" name="r_nv">Nhân viên thật của cơ sở</label>
+        <label class="opt"><input type="radio" name="r_nv">Người mẫu thuê ngoài</label>
+        <label class="opt"><input type="radio" name="r_nv">Chỉ sản phẩm / không gian</label>
+        <label class="opt"><input type="radio" name="r_nv">Linh hoạt theo nội dung</label>
+      </div>
+    </div>
+
+    <div class="field"><label class="q">Yếu tố nhận diện cần xuất hiện trong video <span class="hint">(chọn nhiều)</span></label>
+      <div class="chips" data-name="yeu_to_video">
+        <label class="chip"><input type="checkbox" value="Logo">Logo</label>
+        <label class="chip"><input type="checkbox" value="Hotline">Hotline</label>
+        <label class="chip"><input type="checkbox" value="Địa chỉ cơ sở">Địa chỉ cơ sở</label>
+        <label class="chip"><input type="checkbox" value="Ưu đãi / CTA">Ưu đãi / CTA</label>
+        <label class="chip"><input type="checkbox" value="Nhạc hiệu riêng">Nhạc hiệu riêng</label>
+        <label class="chip"><input type="checkbox" value="Slogan">Slogan</label>
+        <label class="chip"><input type="checkbox" value="Website / Fanpage">Website / Fanpage</label>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. THAM CHIẾU & RÀNG BUỘC -->
+  <section class="card">
+    <div class="sec-head"><div class="sec-num">3</div><h2>Tham chiếu &amp; ràng buộc</h2></div>
+    <p class="sec-desc">Mẫu thích, điều bắt buộc và điều cấm — giúp team tránh làm sai ngay từ đầu.</p>
+    <p class="note">Lưu ý ngành spa / phòng khám: nội dung quảng cáo y tế cần tránh cam kết tuyệt đối (“khỏi 100%”, “hết hẳn”), hình ảnh trước–sau phải đúng quy định, không gây hiểu nhầm. Hãy ghi rõ ràng buộc của cơ sở ở mục bên dưới.</p>
+
+    <div class="field"><label class="q">Link tham khảo / đối thủ / mẫu bạn thích <span class="hint">(mỗi link 1 dòng)</span></label>
+      <textarea name="tham_chieu" placeholder="https://... (fanpage, video, hình ảnh bạn thấy đẹp và muốn hướng tới)"></textarea></div>
+
+    <div class="field"><label class="q">Yếu tố BẮT BUỘC phải có</label>
+      <textarea name="bat_buoc" placeholder="VD: luôn có logo góc phải, luôn kèm hotline, dùng đúng mã màu thương hiệu..."></textarea></div>
+
+    <div class="field"><label class="q">Điều CẤM KỴ / tránh tuyệt đối</label>
+      <textarea name="cam_ky" placeholder="VD: không dùng màu đỏ chói, không nhạc remix ồn ào, tránh từ ngữ phóng đại..."></textarea></div>
+
+    <div class="field"><label class="q">Quy định / giấy phép ngành cần lưu ý</label>
+      <textarea name="quy_dinh" placeholder="VD: số giấy phép quảng cáo, dịch vụ nào được/không được quảng cáo, từ ngữ cần tránh theo luật..."></textarea></div>
+
+    <div class="field"><label class="q">Ghi chú thêm cho team</label>
+      <textarea name="ghi_chu" placeholder="Bất cứ điều gì bạn muốn team biết..."></textarea></div>
+  </section>
+
+  <div class="submit-bar">
+    <div class="inner">
+      <button type="submit" class="primary">Hoàn tất &amp; gửi hồ sơ →</button>
+      <button type="button" class="ghost" onclick="saveDraft()">💾 Lưu nháp</button>
+    </div>
+  </div>
+  <footer class="foot">© TP Agency — Brand Style Intake. Thông tin được dùng nội bộ cho mục đích thiết kế &amp; sản xuất nội dung.</footer>
+</form>
+</div>
+
+<!-- SUCCESS MODAL -->
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <div class="check"><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg></div>
+    <h3 id="okTitle">Đã gửi thành công!</h3>
+    <p class="sub" id="okMsg">Cảm ơn bạn. Đội TP Agency đã nhận được thông tin và sẽ dựa vào đây để thiết kế đúng phong cách của bạn.</p>
+    <button type="button" class="primary" onclick="closeModal()">Hoàn tất</button>
+    <details class="more">
+      <summary>Tải bản sao / xem lại thông tin</summary>
+      <div class="dl-row">
+        <button type="button" class="ghost" onclick="downloadXLSX()">⬇ Excel</button>
+        <button type="button" class="ghost" onclick="downloadCSV()">⬇ CSV</button>
+        <button type="button" class="ghost" onclick="downloadJSON()">⬇ JSON</button>
+        <button type="button" class="ghost" onclick="copySummary()">📋 Sao chép</button>
+      </div>
+      <div class="summary-box" id="summaryText"></div>
+    </details>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   CẤU HÌNH GỬI DỮ LIỆU TỰ ĐỘNG (tùy chọn).
+   Nếu TP Agency tạo một "Webhook nhận dữ liệu" (VD: automation
+   của Lark Base, Make, Zapier, Google Apps Script...), dán URL
+   vào đây. Khi khách bấm Hoàn tất, dữ liệu sẽ tự gửi về.
+   Để trống nếu chỉ muốn khách tải/gửi file thủ công.
+============================================================ */
+const WEBHOOK_URL = "https://thatpham.sg.larksuite.com/base/workflow/webhook/event/Kl9naPXn8wp5vmhsY5Flo3D0gWb";
+// ↑ Webhook Lark Base. Nếu trang được host và bị CORS chặn (data không vào Lark),
+//   hãy đổi URL này sang URL Apps Script (file webhook-apps-script.gs) để gửi qua cầu nối.
+
+const LABELS = {
+  ten_dn:"Tên doanh nghiệp", nganh:"Lĩnh vực", nguoi_pt:"Người phụ trách", lien_he:"Liên hệ", mo_ta:"Mô tả",
+  mau:"Màu chủ đạo", logo_link:"Logo", slogan:"Slogan", font:"Font chữ", tong_giong:"Tông giọng",
+  muc_caocap:"Định vị (Bình dân→Cao cấp)", muc_vuitruoi:"Tính cách (Nghiêm túc→Vui tươi)",
+  phong_cach_hinh:"Phong cách hình ảnh", tong_mau:"Tông màu", ty_le:"Tỷ lệ khung",
+  nhip_dung:"Nhịp dựng", nhac:"Nhạc nền", nhan_vat:"Nhân vật", yeu_to_video:"Yếu tố nhận diện trong video",
+  tham_chieu:"Link tham khảo", bat_buoc:"Bắt buộc có", cam_ky:"Cấm kỵ", quy_dinh:"Quy định ngành", ghi_chu:"Ghi chú"
+};
+
+/* ---- chips toggle ---- */
+document.querySelectorAll('.chip').forEach(c=>{
+  const cb=c.querySelector('input');
+  c.addEventListener('click',e=>{
+    e.preventDefault();
+    const single=c.parentElement.hasAttribute('data-single');
+    if(single){c.parentElement.querySelectorAll('.chip').forEach(x=>{if(x!==c){x.classList.remove('active');x.querySelector('input').checked=false;}});}
+    cb.checked=!cb.checked; c.classList.toggle('active',cb.checked); updateProgress();
+  });
+});
+/* ---- radio opts ---- */
+document.querySelectorAll('.opt').forEach(o=>{
+  o.addEventListener('click',()=>{
+    o.parentElement.querySelectorAll('.opt').forEach(x=>x.classList.remove('active'));
+    o.classList.add('active'); o.querySelector('input').checked=true; updateProgress();
+  });
+});
+/* ---- scale dots ---- */
+document.querySelectorAll('.scale').forEach(s=>{
+  s.querySelectorAll('.dot').forEach((d,i)=>{
+    d.addEventListener('click',()=>{
+      s.querySelectorAll('.dot').forEach(x=>x.classList.remove('active'));
+      d.classList.add('active'); s.dataset.value=i+1; updateProgress();
+    });
+  });
+});
+/* ---- colors ---- */
+function syncColor(picker){picker.nextElementSibling.value=picker.value.toUpperCase();}
+function syncHex(txt){const v=txt.value.trim();if(/^#?[0-9a-fA-F]{6}$/.test(v)){txt.previousElementSibling.value=v.startsWith('#')?v:'#'+v;}}
+function addColor(){
+  const list=document.getElementById('colorList');
+  if(list.children.length>=3)return;
+  const div=document.createElement('div');div.className='color-row';
+  div.innerHTML='<input type="color" value="#888888" oninput="syncColor(this)"><input type="text" name="mau[]" value="#888888" oninput="syncHex(this)"><button type="button" class="mini-btn" onclick="this.parentElement.remove();updateProgress()">✕</button>';
+  list.appendChild(div);
+}
+
+/* ---- collect data ---- */
+function collect(){
+  const f=document.getElementById('form');
+  const d={};
+  ['ten_dn','nganh','nguoi_pt','lien_he','mo_ta','logo_link','slogan','tham_chieu','bat_buoc','cam_ky','quy_dinh','ghi_chu']
+    .forEach(n=>{const el=f.querySelector(`[name="${n}"]`);d[n]=el?el.value.trim():'';});
+  d.mau=[...document.querySelectorAll('input[name="mau[]"]')].map(x=>x.value.toUpperCase());
+  document.querySelectorAll('.chips[data-name]').forEach(g=>{
+    d[g.dataset.name]=[...g.querySelectorAll('input:checked')].map(x=>x.value);
+  });
+  document.querySelectorAll('.opts[data-name]').forEach(g=>{
+    const a=g.querySelector('.opt.active');d[g.dataset.name]=a?a.textContent.trim():'';
+  });
+  document.querySelectorAll('.scale[data-name]').forEach(s=>{d[s.dataset.name]=s.dataset.value||'';});
+  d._ngay=new Date().toLocaleString('vi-VN');
+  return d;
+}
+let DATA={};
+
+/* ---- progress ---- */
+function updateProgress(){
+  const d=collect();const keys=Object.keys(LABELS);let filled=0;
+  keys.forEach(k=>{const v=d[k];if(Array.isArray(v)?v.length:String(v||'').length)filled++;});
+  const pct=Math.round(filled/keys.length*100);
+  document.getElementById('pct').textContent=pct+'%';
+  document.getElementById('barFill').style.width=pct+'%';
+}
+document.getElementById('form').addEventListener('input',updateProgress);
+
+/* ---- draft (localStorage) ---- */
+function saveDraft(){try{localStorage.setItem('tp_style_draft',JSON.stringify(collect()));alert('Đã lưu nháp trên trình duyệt này. Bạn có thể quay lại điền tiếp.');}catch(e){alert('Không lưu được nháp.');}}
+
+/* ---- submit ---- */
+document.getElementById('form').addEventListener('submit',e=>{
+  e.preventDefault();
+  let bad=false;
+  document.querySelectorAll('[data-req]').forEach(el=>{
+    if(!el.value.trim()){el.classList.add('err');bad=true;}else el.classList.remove('err');
+  });
+  if(bad){alert('Vui lòng điền các mục bắt buộc (*).');document.querySelector('.err').scrollIntoView({behavior:'smooth',block:'center'});return;}
+  DATA=collect();
+  renderSummary(DATA);
+  document.getElementById('overlay').classList.add('show');
+  if(WEBHOOK_URL){sendWebhook(DATA);}
+});
+
+function fmt(v){return Array.isArray(v)?(v.length?v.join(', '):'—'):(v||'—');}
+function renderSummary(d){
+  let t=`HỒ SƠ PHONG CÁCH THƯƠNG HIỆU — TP AGENCY\nNgày: ${d._ngay}\n${'='.repeat(46)}\n`;
+  for(const k in LABELS){t+=`• ${LABELS[k]}: ${fmt(d[k])}\n`;}
+  document.getElementById('summaryText').textContent=t;
+}
+// Chuyển dữ liệu thành JSON có KEY = tên cột (để map trong Lark cho dễ)
+function larkPayload(d){
+  const p={"Ngày tiếp nhận":d._ngay||''};
+  for(const k in LABELS){let v=d[k];p[LABELS[k]]=Array.isArray(v)?v.join(' | '):(v||'');}
+  return p;
+}
+function setStatus(title,msg){
+  document.getElementById('okTitle').textContent=title;
+  document.getElementById('okMsg').textContent=msg;
+}
+function sendWebhook(d){
+  const body=JSON.stringify(larkPayload(d));
+  // 1) Thử gửi chuẩn application/json (chạy được nếu webhook cho phép CORS)
+  fetch(WEBHOOK_URL,{method:'POST',headers:{'Content-Type':'application/json'},body})
+   .then(()=>setStatus('Đã gửi thành công!','Cảm ơn bạn. Đội TP Agency đã nhận được thông tin và sẽ thiết kế đúng phong cách của bạn.'))
+   .catch(()=>{
+     // 2) Fallback no-cors (vẫn gửi được, chỉ không đọc được phản hồi)
+     fetch(WEBHOOK_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body})
+      .then(()=>setStatus('Đã gửi thành công!','Cảm ơn bạn. Đội TP Agency đã nhận được thông tin.'))
+      .catch(()=>setStatus('Gửi chưa thành công','Mạng có thể bị gián đoạn. Vui lòng mở mục bên dưới, tải file Excel và gửi lại cho TP Agency giúp nhé.'));
+   });
+}
+
+/* ---- exports ---- */
+function slug(){return (DATA.ten_dn||'ho-so').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-zA-Z0-9]+/g,'-').toLowerCase();}
+function downloadJSON(){
+  const blob=new Blob([JSON.stringify(DATA,null,2)],{type:'application/json'});
+  trigger(blob,`style-profile-${slug()}.json`);
+}
+function downloadCSV(){
+  const [head,row]=tableRows();
+  const esc=a=>a.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',');
+  const csv='﻿'+esc(head)+'\n'+esc(row);
+  trigger(new Blob([csv],{type:'text/csv'}),`style-profile-${slug()}.csv`);
+}
+function tableRows(){
+  const keys=['_ngay',...Object.keys(LABELS)];
+  const head=['Ngày tiếp nhận',...keys.slice(1).map(k=>LABELS[k])];
+  const row=keys.map(k=>{let v=DATA[k];if(Array.isArray(v))v=v.join(' | ');return String(v||'');});
+  return [head,row];
+}
+function downloadXLSX(){
+  if(typeof XLSX==='undefined'){alert('Chưa tải được thư viện Excel (cần internet lần đầu). Bạn dùng nút .csv nhé.');return;}
+  const [head,row]=tableRows();
+  const ws=XLSX.utils.aoa_to_sheet([head,row]);
+  ws['!cols']=head.map(h=>({wch:Math.min(Math.max(h.length+4,14),40)}));
+  const wb=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb,ws,'Style');
+  XLSX.writeFile(wb,`style-profile-${slug()}.xlsx`);
+}
+function trigger(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();}
+function copySummary(){navigator.clipboard.writeText(document.getElementById('summaryText').textContent).then(()=>alert('Đã sao chép! Dán vào Zalo/Email gửi TP Agency.'));}
+function closeModal(){document.getElementById('overlay').classList.remove('show');}
+
+/* ---- restore draft ---- */
+(function(){try{const s=localStorage.getItem('tp_style_draft');if(s&&confirm('Phát hiện bản nháp đã lưu. Khôi phục để điền tiếp?')){/* light restore: text fields only */const d=JSON.parse(s);for(const n in d){const el=document.querySelector(`[name="${n}"]`);if(el&&typeof d[n]==='string')el.value=d[n];}updateProgress();}}catch(e){}})();
+updateProgress();
+
+/* ---- reveal cards on scroll (mượt) ---- */
+(function(){
+  const cards=document.querySelectorAll('section.card');
+  if(!('IntersectionObserver' in window)){cards.forEach(c=>c.classList.add('in'));return;}
+  const io=new IntersectionObserver((es)=>{
+    es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}});
+  },{threshold:.08,rootMargin:'0px 0px -40px 0px'});
+  cards.forEach(c=>io.observe(c));
+  // fallback an toàn: chắc chắn hiện sau 1.2s dù IO không kích hoạt
+  setTimeout(()=>cards.forEach(c=>c.classList.add('in')),1200);
+})();
+</script>
+</body>
+</html>
